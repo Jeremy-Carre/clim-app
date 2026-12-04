@@ -2,10 +2,18 @@ import 'package:climapp/models/temperature_mods.dart';
 import 'package:climapp/pages/fire_page.dart';
 import 'package:climapp/pages/solar_page.dart';
 import 'package:climapp/pages/temperature_page.dart';
+import 'package:climapp/widgets/location_map.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:climapp/providers/location_provider.dart';
 
 void main() {
-  runApp(const MyApp(darkMode: false));
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => LocationProvider(),
+      child:const MyApp(darkMode: false),
+    ),
+  );
 }
 
 class MyApp extends StatefulWidget {
@@ -95,12 +103,23 @@ class _MyAppState extends State<MyApp> {
             ],
           ),
         ),
-        body: IndexedStack(
-          index: currentPageIndex,
+        body: Column(
           children: [
-            TemperaturePage(title: "Ici c'est la page de température ",temperatureMod: temperatureMod,),
-            FirePage(title: "Ici c'est la pages des incendies ."),
-            SolarPage(title: "Ici c'est la page de l'énergie solaire ."),
+            const Expanded(flex: 2, child: LocationMap()),
+            Expanded(
+              flex: 3,
+              child: IndexedStack(
+                index: currentPageIndex,
+                children: [
+                  TemperaturePage(
+                    title: "Ici c'est la page de température",
+                    temperatureMod: temperatureMod,
+                  ),
+                  FirePage(title: "Ici c'est la page des incendies"),
+                  SolarPage(title: "Ici c'est la page de l'énergie solaire"),
+                ],
+              ),
+            ),
           ],
         ),
         bottomNavigationBar: NavigationBar(
