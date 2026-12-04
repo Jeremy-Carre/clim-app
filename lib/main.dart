@@ -2,6 +2,7 @@ import 'package:climapp/models/temperature_mods.dart';
 import 'package:climapp/pages/fire_page.dart';
 import 'package:climapp/pages/solar_page.dart';
 import 'package:climapp/pages/temperature_page.dart';
+import 'package:climapp/providers/temperature_mode_provider.dart';
 import 'package:climapp/widgets/location_map.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -9,9 +10,12 @@ import 'package:climapp/providers/location_provider.dart';
 
 void main() {
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => LocationProvider(),
-      child:const MyApp(darkMode: false),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => LocationProvider()),
+        ChangeNotifierProvider(create: (_) => TemperatureModeProvider()),
+      ],
+      child: const MyApp(darkMode: false),
     ),
   );
 }
@@ -28,8 +32,6 @@ class _MyAppState extends State<MyApp> {
   Icon navigationModIcon = Icon(Icons.dark_mode);
   String themText = 'Activer le mode sombre';
   int currentPageIndex = 0;
-  TemperatureMods temperatureMod = TemperatureMods.celsius;
-
   void toogleNavigationTheme(bool value) {
     setState(() {
       navigationModIcon = (value)
@@ -41,12 +43,6 @@ class _MyAppState extends State<MyApp> {
     });
   }
 
-  void toogleTemperatureMode(Set<TemperatureMods> selection) {
-    setState(() {
-      temperatureMod = selection.first;
-    });
-  }
-
   @override
   void initState() {
     super.initState();
@@ -55,6 +51,8 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    final temperatureProvider = context.watch<TemperatureModeProvider>();
+
     return MaterialApp(
       title: 'Clim-App',
       theme: _darkMode ? ThemeData.dark() : ThemeData.light(),
@@ -96,8 +94,10 @@ class _MyAppState extends State<MyApp> {
                       label: Text('°F'),
                     ),
                   ],
-                  selected: {temperatureMod},
-                  onSelectionChanged: toogleTemperatureMode,
+                  selected: {temperatureProvider.mod},
+                  onSelectionChanged: (selection) {
+                    temperatureProvider.SetMode(selection.first);
+                  },
                 ),
               ),
             ],
@@ -113,7 +113,6 @@ class _MyAppState extends State<MyApp> {
                 children: [
                   TemperaturePage(
                     title: "Ici c'est la page de température",
-                    temperatureMod: temperatureMod,
                   ),
                   FirePage(title: "Ici c'est la page des incendies"),
                   SolarPage(title: "Ici c'est la page de l'énergie solaire"),

@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:climapp/models/temperature_mods.dart';
 import 'package:climapp/models/temperature_annuelle.dart';
 import 'package:climapp/services/nasa_service.dart';
 import 'package:climapp/calculs/temperature_calculs.dart';
@@ -12,12 +11,9 @@ import '../widgets/temperature_card.dart';
 
 class TemperaturePage extends StatefulWidget {
   final String title;
-  final TemperatureMods temperatureMod;
-
   const TemperaturePage({
     super.key,
     required this.title,
-    required this.temperatureMod,
   });
 
   @override
@@ -32,11 +28,8 @@ class _TemperaturePageState extends State<TemperaturePage> {
     setState(() {
       temperatures = [];
     });
-
-    final location = context.read<LocationProvider>();
-
-    final latitude = location.latitude;
-    final longitude = location.longitude;
+    final latitude = _locationProvider.latitude;
+    final longitude = _locationProvider.longitude;
 
     if (latitude == null || longitude == null) return;
 
@@ -81,7 +74,6 @@ class _TemperaturePageState extends State<TemperaturePage> {
               children: temperatures.map((t) {
                 return TemperatureCard(
                   temperatureAnnuelle: t,
-                  temperatureMods: widget.temperatureMod,
                 );
               }).toList(),
             ),
