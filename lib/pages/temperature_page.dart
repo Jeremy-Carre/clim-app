@@ -6,6 +6,8 @@ import 'package:climapp/calculs/temperature_calculs.dart';
 import 'package:provider/provider.dart';
 import 'package:climapp/providers/location_provider.dart';
 
+import '../widgets/temperature_card.dart';
+
 // Attention affichage moche désolé c'est juste pour tester !!!
 
 class TemperaturePage extends StatefulWidget {
@@ -73,18 +75,14 @@ class _TemperaturePageState extends State<TemperaturePage> {
             ),
 
           Expanded(
-            child: ListView(
+            child: GridView.extent(
+              maxCrossAxisExtent: 120,
+              mainAxisExtent: 110,
               children: temperatures.map((t) {
-                final valeur =
-                    widget.temperatureMod == TemperatureMods.fahrenheit
-                    ? t.temperature * 9 / 5 + 32
-                    : t.temperature;
-
-                final unite = widget.temperatureMod == TemperatureMods.celsius
-                    ? '°C'
-                    : '°F';
-
-                return Text('${t.annee} : ${valeur.toStringAsFixed(1)} $unite');
+                return TemperatureCard(
+                  temperatureAnnuelle: t,
+                  temperatureMods: widget.temperatureMod,
+                );
               }).toList(),
             ),
           ),

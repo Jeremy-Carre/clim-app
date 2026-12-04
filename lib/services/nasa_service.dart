@@ -32,8 +32,6 @@ class NasaService {
     final valeurs = donnees['properties']['parameter']['T2M']
         as Map<String,dynamic>;
 
-    final temperaturesParAnnee = <int,List<double>>{};
-
     final temperatures = <TemperatureAnnuelle>[];
     valeurs.forEach((mois,valeur) {
         if (mois.endsWith('13')) {

@@ -107,7 +107,7 @@ class _LocationMapState extends State<LocationMap> {
                 } catch (e) {
                   // le lieu est tout de meme sélection sans nom .
                 }
-                if (!mounted) return;
+                if (!context.mounted) return;
                 setState(() {
                   _center = point;
                   _cityController.text = nomLieu ?? 'Lieu sans nom';
