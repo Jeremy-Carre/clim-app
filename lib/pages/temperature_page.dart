@@ -4,6 +4,8 @@ import 'package:climapp/services/nasa_service.dart';
 import 'package:climapp/calculs/temperature_calculs.dart';
 import 'package:provider/provider.dart';
 import 'package:climapp/providers/location_provider.dart';
+import 'package:climapp/widgets/temperature_chart.dart';
+import 'package:climapp/widgets/temperature_trend_card.dart';
 
 import '../widgets/temperature_card.dart';
 
@@ -11,16 +13,14 @@ import '../widgets/temperature_card.dart';
 
 class TemperaturePage extends StatefulWidget {
   final String title;
-  const TemperaturePage({
-    super.key,
-    required this.title,
-  });
+  const TemperaturePage({super.key, required this.title});
 
   @override
   State<TemperaturePage> createState() => _TemperaturePageState();
 }
 
 class _TemperaturePageState extends State<TemperaturePage> {
+  bool afficherGraphique = false;
   late final LocationProvider _locationProvider;
   final NasaService nasaService = NasaService();
   List<TemperatureAnnuelle> temperatures = [];
@@ -58,25 +58,47 @@ class _TemperaturePageState extends State<TemperaturePage> {
       padding: const EdgeInsets.all(12),
       child: Column(
         children: [
-          Text(widget.title),
-          if (temperatures.length >= 20)
-            Text(
-              'La température moyenne a '
-              '${calculerRechauffement(temperatures) >= 0 ? "augmenté" : "diminué"} de '
-              '${calculerRechauffement(temperatures).abs().toStringAsFixed(1)} °C '
-              'entre les dix premières et dix dernières années.',
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  widget.title,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              IconButton(
+                icon: Icon(
+                  afficherGraphique ? Icons.grid_view : Icons.show_chart,
+                ),
+                onPressed: () {
+                  setState(() {
+                    afficherGraphique = !afficherGraphique;
+                  });
+                },
+              ),
+            ],
+          ),
+          if (temperatures.length >= 20) ...[
+            TemperatureTrendCard(
+              variation: calculerRechauffement(temperatures),
             ),
+            const SizedBox(height: 16),
+          ],
 
           Expanded(
-            child: GridView.extent(
-              maxCrossAxisExtent: 120,
-              mainAxisExtent: 110,
-              children: temperatures.map((t) {
-                return TemperatureCard(
-                  temperatureAnnuelle: t,
-                );
-              }).toList(),
-            ),
+            child: afficherGraphique
+                ? TemperatureChart(temperatures: temperatures)
+                : GridView.extent(
+                    maxCrossAxisExtent: 120,
+                    mainAxisExtent: 110,
+                    children: temperatures.map((t) {
+                      return TemperatureCard(temperatureAnnuelle: t);
+                    }).toList(),
+                  ),
           ),
         ],
       ),

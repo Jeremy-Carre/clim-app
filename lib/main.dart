@@ -96,7 +96,7 @@ class _MyAppState extends State<MyApp> {
                   ],
                   selected: {temperatureProvider.mod},
                   onSelectionChanged: (selection) {
-                    temperatureProvider.SetMode(selection.first);
+                    temperatureProvider.setMode(selection.first);
                   },
                 ),
               ),
@@ -111,9 +111,7 @@ class _MyAppState extends State<MyApp> {
               child: IndexedStack(
                 index: currentPageIndex,
                 children: [
-                  TemperaturePage(
-                    title: "Ici c'est la page de température",
-                  ),
+                  TemperaturePage(title: 'Évolution des températures'),
                   FirePage(title: "Ici c'est la page des incendies"),
                   SolarPage(title: "Ici c'est la page de l'énergie solaire"),
                 ],
