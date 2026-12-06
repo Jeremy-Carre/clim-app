@@ -20,29 +20,86 @@ class TemperaturePage extends StatefulWidget {
 }
 
 class _TemperaturePageState extends State<TemperaturePage> {
+  bool isLoading = false;
+  String? erreur;
   bool afficherGraphique = false;
   late final LocationProvider _locationProvider;
   final NasaService nasaService = NasaService();
   List<TemperatureAnnuelle> temperatures = [];
   Future<void> rechercher() async {
     setState(() {
+      isLoading = true;
+      erreur = null;
       temperatures = [];
     });
     final latitude = _locationProvider.latitude;
     final longitude = _locationProvider.longitude;
 
     if (latitude == null || longitude == null) return;
+    try {
+      final resultats = await nasaService.recupererTemperatures(
+        latitude: latitude,
+        longitude: longitude,
+      );
+      if (!mounted) return;
+      setState(() {
+        temperatures = resultats;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        erreur = 'Impossible de récupérer les températures.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
 
-    final resultats = await nasaService.recupererTemperatures(
-      latitude: latitude,
-      longitude: longitude,
-    );
+  Widget afficherResultats() {
+    if (isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
-    if (!mounted) return;
+    if (erreur != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(erreur!),
+            ElevatedButton(
+              onPressed: rechercher,
+              child: const Text('Réessayer'),
+            ),
+          ],
+        ),
+      );
+    }
 
-    setState(() {
-      temperatures = resultats;
-    });
+    if (temperatures.isEmpty) {
+      return Center(
+        child: Text(
+          _locationProvider.latitude == null
+              ? 'Sélectionnez un lieu sur la carte'
+              : 'Aucune donnée disponible',
+        ),
+      );
+    }
+
+    return afficherGraphique
+        ? TemperatureChart(temperatures: temperatures)
+        : GridView.extent(
+            maxCrossAxisExtent: 120,
+            mainAxisExtent: 110,
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
+            children: temperatures.map((t) {
+              return TemperatureCard(temperatureAnnuelle: t);
+            }).toList(),
+          );
   }
 
   @override
@@ -82,6 +139,7 @@ class _TemperaturePageState extends State<TemperaturePage> {
               ),
             ],
           ),
+
           if (temperatures.length >= 20) ...[
             TemperatureTrendCard(
               variation: calculerRechauffement(temperatures),
@@ -89,17 +147,7 @@ class _TemperaturePageState extends State<TemperaturePage> {
             const SizedBox(height: 16),
           ],
 
-          Expanded(
-            child: afficherGraphique
-                ? TemperatureChart(temperatures: temperatures)
-                : GridView.extent(
-                    maxCrossAxisExtent: 120,
-                    mainAxisExtent: 110,
-                    children: temperatures.map((t) {
-                      return TemperatureCard(temperatureAnnuelle: t);
-                    }).toList(),
-                  ),
-          ),
+          Expanded(child: afficherResultats()),
         ],
       ),
     );
