@@ -27,11 +27,21 @@ class TemperatureChart extends StatelessWidget {
         titlesData: FlTitlesData(
           topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
           rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 40,
+              minIncluded: false,
+              maxIncluded: false,
+            ),
+          ),
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
               interval: 10,
               reservedSize: 25,
+              minIncluded: true,
+              maxIncluded: true,
               getTitlesWidget: (value, meta) {
                 return Text(value.toInt().toString());
               },

@@ -61,11 +61,15 @@ class _TemperaturePageState extends State<TemperaturePage> {
 
   Widget afficherResultats() {
     if (isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        key: ValueKey('loading'),
+        child: CircularProgressIndicator(),
+      );
     }
 
     if (erreur != null) {
       return Center(
+        key: ValueKey('error'),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -81,6 +85,7 @@ class _TemperaturePageState extends State<TemperaturePage> {
 
     if (temperatures.isEmpty) {
       return Center(
+        key: ValueKey('empty'),
         child: Text(
           _locationProvider.latitude == null
               ? 'Sélectionnez un lieu sur la carte'
@@ -90,8 +95,9 @@ class _TemperaturePageState extends State<TemperaturePage> {
     }
 
     return afficherGraphique
-        ? TemperatureChart(temperatures: temperatures)
+        ? TemperatureChart(key: ValueKey('chart'), temperatures: temperatures)
         : GridView.extent(
+            key: ValueKey('grid'),
             maxCrossAxisExtent: 120,
             mainAxisExtent: 110,
             crossAxisSpacing: 8,
@@ -147,7 +153,15 @@ class _TemperaturePageState extends State<TemperaturePage> {
             const SizedBox(height: 16),
           ],
 
-          Expanded(child: afficherResultats()),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 500),
+              reverseDuration: Duration
+                  .zero, // pour que il quit l'ecrans directement sans animation
+              switchInCurve: Curves.easeInOut,
+              child: afficherResultats(),
+            ),
+          ),
         ],
       ),
     );
