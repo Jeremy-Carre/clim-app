@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 
 import '../providers/location_provider.dart';
 import '../services/geocoding_service.dart';
+import '../models/lieu_favori.dart';
+import '../providers/favoris_provider.dart';
 
 class LocationMap extends StatefulWidget {
   const LocationMap({super.key});
@@ -19,8 +21,70 @@ class _LocationMapState extends State<LocationMap> {
   LatLng _center = const LatLng(48.8566, 2.3522); // paris
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
+
+    context.read<LocationProvider>().addListener(_mettreAJourCarte);
+  }
+    // Recentrer la carte lorsque le lieu change.
+  void _mettreAJourCarte() {
+    final location = context.read<LocationProvider>();
+
+    if (location.latitude == null || location.longitude == null) {
+      return;
+    }
+
+    final nouveauCentre = LatLng(
+      location.latitude!,
+      location.longitude!,
+    );
+
+    setState(() {
+      _center = nouveauCentre;
+    });
+
+    _mapController.move(nouveauCentre, 12.0);
+  }
+
+    // Ajouter le lieu sélectionné aux favoris.
+  Future<void> _ajouterAuxFavoris() async {
+    final location = context.read<LocationProvider>();
+
+    if (location.latitude == null || location.longitude == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Veuillez sélectionner un lieu.'),
+        ),
+      );
+      return;
+    }
+
+    final nom = location.name?.trim();
+
+    final lieu = LieuFavori(
+      nom: nom == null || nom.isEmpty ? 'Lieu sans nom' : nom,
+      latitude: location.latitude!,
+      longitude: location.longitude!,
+    );
+
+    try {
+      await context.read<FavorisProvider>().ajouterFavori(lieu);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Lieu ajouté aux favoris !'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Erreur lors de la sauvegarde du favori.'),
+        ),
+      );
+    }
   }
 
   // Rechercher une ville et centrer la carte
@@ -83,11 +147,19 @@ class _LocationMapState extends State<LocationMap> {
                   onSubmitted: (_) => _searchCity(),
                 ),
               ),
-              const SizedBox(width: 10),
-              FloatingActionButton(
-                onPressed: _searchCity,
-                child: const Icon(Icons.search),
-              ),
+                const SizedBox(width: 10),
+                FloatingActionButton(
+                  heroTag: 'bouton_recherche', //heroTag pour éviter conflits entre floatingbuttons
+                  onPressed: _searchCity,
+                  child: const Icon(Icons.search),
+                ),
+                const SizedBox(width: 8),
+                FloatingActionButton(
+                  heroTag: 'bouton_favori',     //Bouton favori pas très beau, on peut changer sinon
+                  onPressed: _ajouterAuxFavoris,
+                  tooltip: 'Ajouter aux favoris',
+                  child: const Icon(Icons.favorite),
+                ),
             ],
           ),
         ),
@@ -151,8 +223,11 @@ class _LocationMapState extends State<LocationMap> {
 
   @override
   void dispose() {
+    context.read<LocationProvider>().removeListener(_mettreAJourCarte);
+
     _cityController.dispose();
     _mapController.dispose();
+
     super.dispose();
   }
 }
