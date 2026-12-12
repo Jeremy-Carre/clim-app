@@ -43,8 +43,16 @@ class _TemperaturePageState extends State<TemperaturePage> {
       );
       if (!mounted) return;
       setState(() {
-        temperatures = resultats;
+        temperatures = resultats.temperatures;
       });
+      if (resultats.depuisCache) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Données récupérées depuis le cache'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -161,6 +169,11 @@ class _TemperaturePageState extends State<TemperaturePage> {
               switchInCurve: Curves.easeInOut,
               child: afficherResultats(),
             ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Source : NASA POWER — T2M',
+            style: TextStyle(fontSize: 11, color: Colors.grey),
           ),
         ],
       ),

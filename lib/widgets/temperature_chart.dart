@@ -25,57 +25,78 @@ class TemperatureChart extends StatelessWidget {
     }
     final a = calculerPente(temperatures);
     final b = calculerOrdonneeOrigine(temperatures);
+    final penteDecennale = mod == TemperatureMods.fahrenheit
+        ? a * 10 * 9 / 5
+        : a * 10;
+
+    final unite = mod == TemperatureMods.fahrenheit ? '°F' : '°C';
     final pointsDroite = temperatures.map((t) {
       final y = a * t.annee + b;
       final valeur = mod == TemperatureMods.fahrenheit ? y * 9 / 5 + 32 : y;
       return FlSpot(t.annee.toDouble(), valeur);
     }).toList();
-    return LineChart(
-      LineChartData(
-        titlesData: FlTitlesData(
-          topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          leftTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: 40,
-              minIncluded: false,
-              maxIncluded: false,
-            ),
+    return Column(
+      children: [
+        if (temperatures.length >= 2)
+          Text(
+            'Tendance : ${penteDecennale.toStringAsFixed(2)} $unite/décennie',
+            style: const TextStyle(color: Colors.red, fontSize: 12),
           ),
-          bottomTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              interval: 10,
-              reservedSize: 25,
-              minIncluded: true,
-              maxIncluded: true,
-              getTitlesWidget: (value, meta) {
-                return Text(value.toInt().toString());
-              },
+        Expanded(
+          child: LineChart(
+            LineChartData(
+              titlesData: FlTitlesData(
+                topTitles: AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                rightTitles: AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                leftTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 40,
+                    minIncluded: false,
+                    maxIncluded: false,
+                  ),
+                ),
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    interval: 10,
+                    reservedSize: 25,
+                    minIncluded: true,
+                    maxIncluded: true,
+                    getTitlesWidget: (value, meta) {
+                      return Text(value.toInt().toString());
+                    },
+                  ),
+                ),
+              ),
+              lineBarsData: [
+                LineChartBarData(
+                  spots: points,
+                  color: Colors.blue,
+                  barWidth: 2,
+                  isCurved: true,
+                  curveSmoothness: 0.25,
+                  preventCurveOverShooting: true,
+                  dotData: const FlDotData(show: false),
+                ),
+                if (temperatures.length >=
+                    2) // min 2 poit pour determiner une pente
+                  LineChartBarData(
+                    spots: pointsDroite,
+                    color: Colors.red,
+                    barWidth: 2,
+                    isCurved: false,
+                    dotData: const FlDotData(show: false),
+                  ),
+              ],
             ),
           ),
         ),
-        lineBarsData: [
-          LineChartBarData(
-            spots: points,
-            color: Colors.blue,
-            barWidth: 2,
-            isCurved: true,
-            curveSmoothness: 0.25,
-            preventCurveOverShooting: true,
-            dotData: const FlDotData(show: false),
-          ),
-          if (temperatures.length >= 2) // min 2 poit pour determiner une pente
-            LineChartBarData(
-              spots: pointsDroite,
-              color: Colors.red,
-              barWidth: 2,
-              isCurved: false,
-              dotData: const FlDotData(show: false),
-            ),
-        ],
-      ),
+      ],
     );
   }
 }
