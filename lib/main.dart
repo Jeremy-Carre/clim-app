@@ -10,6 +10,7 @@ import 'package:climapp/providers/location_provider.dart';
 import 'package:climapp/providers/favoris_provider.dart';
 import 'package:climapp/pages/favoris_page.dart';
 
+import 'pages/rentabilite_page.dart';
 import 'providers/solar_provider.dart';
 
 void main() {
@@ -135,6 +136,7 @@ class _MyAppState extends State<MyApp> {
                   TemperaturePage(title: 'Évolution des températures'),
                   FirePage(title: "Ici c'est la page des incendies"),
                   SolarPage(title: "Ici c'est la page de l'énergie solaire"),
+                  RentabilitePage(title: 'Rentabilité solaire'),
                 ],
               ),
             ),
@@ -163,6 +165,11 @@ class _MyAppState extends State<MyApp> {
               selectedIcon: Icon(Icons.solar_power),
               icon: Icon(Icons.solar_power_outlined),
               label: 'Solaire',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.savings_outlined),
+              selectedIcon: Icon(Icons.savings),
+              label: 'Rentabilité',
             ),
           ],
         ),
