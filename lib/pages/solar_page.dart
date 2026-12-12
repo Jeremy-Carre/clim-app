@@ -5,10 +5,10 @@ import '../models/notification_type.dart';
 import '../widgets/notification_dialog.dart';
 import '../providers/location_provider.dart';
 import '../services/nasa_service.dart';
-import '../models/ensoleillement_mensuel.dart';
-import '../calculs/solaire_calculs.dart';
+
 import '../widgets/solar_chart.dart';
 import '../widgets/solar_production_card.dart';
+import '../providers/solar_provider.dart';
 
 class SolarPage extends StatefulWidget {
   final String title;
@@ -25,35 +25,30 @@ class _SolarPageState extends State<SolarPage> {
   late final LocationProvider _locationProvider;
   final NasaService nasaService = NasaService();
 
-  List<EnsoleillementMensuel> ensoleillements = [];
-
   bool isLoading = false;
   String? erreur;
 
-  double surface = 15.0;
-  double puissanceCrete = 3.0;
   void modifierSurface(String texte) {
     final valeur = double.tryParse(texte.replaceAll(',', '.'));
 
     if (valeur == null || !valeur.isFinite || valeur <= 0) return; // isFinite vérifie si la valeur est un nombre fini (pas infini ou NaN)
-
-    setState(() {
-      surface = valeur;
-      puissanceCrete = calculerPuissanceCrete(surface);
-      _puissanceController.text = puissanceCrete.toStringAsFixed(2);
-    });
+    final solaire = context.read<SolarProvider>();
+    
+      solaire.setSurface(valeur);
+      _puissanceController.text = solaire.puissanceCrete.toStringAsFixed(2);
+    
   }
 
   void modifierPuissance(String texte) {
     final valeur = double.tryParse(texte.replaceAll(',', '.'));
 
     if (valeur == null || !valeur.isFinite || valeur <= 0) return;
+    final solaire = context.read<SolarProvider>();
 
-    setState(() {
-      puissanceCrete = valeur;
-      surface = calculerSurface(puissanceCrete);
-      _surfaceController.text = surface.toStringAsFixed(2);
-    });
+  
+      solaire.setPuissanceCrete(valeur);
+      _surfaceController.text = solaire.surface.toStringAsFixed(2);
+  
   }
 
   Future<void> rechercher() async {
@@ -65,8 +60,8 @@ class _SolarPageState extends State<SolarPage> {
     setState(() {
       isLoading = true;
       erreur = null;
-      ensoleillements = [];
     });
+    context.read<SolarProvider>().setEnsoleillements([]);
 
     try {
       final resultat = await nasaService.recupererEnsoleillement(
@@ -76,10 +71,9 @@ class _SolarPageState extends State<SolarPage> {
 
       if (!mounted) return;
 
-      setState(() {
-        ensoleillements = resultat.ensoleillements;
-      });
-
+      context.read<SolarProvider>().setEnsoleillements(
+        resultat.ensoleillements,
+      );
       if (resultat.depuisCache) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -148,6 +142,9 @@ class _SolarPageState extends State<SolarPage> {
   }
 
   Widget afficherResultats() {
+    final solaire = context.watch<SolarProvider>();
+    final surface = solaire.surface;
+    final ensoleillements = solaire.ensoleillements;
     if (isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -209,7 +206,7 @@ class _SolarPageState extends State<SolarPage> {
           ),
           const SizedBox(height: 12),
           SolarProductionCard(
-            production: calculerProductionAnnuelle(ensoleillements, surface),
+            production: solaire.productionAnnuelle,
           ),
           const SizedBox(height: 12),
           const Text(

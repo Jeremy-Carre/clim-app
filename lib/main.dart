@@ -10,13 +10,18 @@ import 'package:climapp/providers/location_provider.dart';
 import 'package:climapp/providers/favoris_provider.dart';
 import 'package:climapp/pages/favoris_page.dart';
 
+import 'providers/solar_provider.dart';
+
 void main() {
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => LocationProvider()),
         ChangeNotifierProvider(create: (_) => TemperatureModeProvider()),
-        ChangeNotifierProvider(create: (_) => FavorisProvider()..chargerFavoris(),),
+        ChangeNotifierProvider(
+          create: (_) => FavorisProvider()..chargerFavoris(),
+        ),
+        ChangeNotifierProvider(create: (_) => SolarProvider()),
       ],
       child: const MyApp(darkMode: false),
     ),
@@ -102,16 +107,16 @@ class _MyAppState extends State<MyApp> {
                     temperatureProvider.setMode(selection.first);
                   },
                 ),
-              ),Builder(                             //Builder sinon la page ne marchait pas
+              ),
+              Builder(
+                //Builder sinon la page ne marchait pas
                 builder: (context) => ListTile(
                   leading: const Icon(Icons.favorite),
                   title: const Text('Mes favoris'),
                   onTap: () {
                     Navigator.of(context).pop();
                     Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const FavorisPage(),
-                        ),
+                      MaterialPageRoute(builder: (_) => const FavorisPage()),
                     );
                   },
                 ),
