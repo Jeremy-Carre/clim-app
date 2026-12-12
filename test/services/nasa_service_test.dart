@@ -103,4 +103,45 @@ void main() {
       expect(nombreAppels, 1);
     });
   });
+  test('Récupère correctement les données solaires', () async {
+    final client = MockClient((request) async {
+      return http.Response(
+        jsonEncode({
+          'properties': {
+            'parameter': {
+              'ALLSKY_SFC_SW_DWN': {
+                'JAN': 1.0,
+                'FEB': 2.0,
+                'MAR': 3.0,
+                'APR': 4.0,
+                'MAY': 5.0,
+                'JUN': 6.0,
+                'JUL': 6.0,
+                'AUG': 5.0,
+                'SEP': 4.0,
+                'OCT': 3.0,
+                'NOV': 2.0,
+                'DEC': 1.0,
+                'ANN': 3.5,
+              },
+            },
+          },
+        }),
+        200,
+      );
+    });
+
+    final service = NasaService(client: client);
+
+    final resultat = await service.recupererEnsoleillement(
+      latitude: 47.0,
+      longitude: 1.0,
+    );
+
+    expect(resultat.ensoleillements.length, 12);
+    expect(resultat.ensoleillements.first.mois, 1);
+    expect(resultat.ensoleillements.last.mois, 12);
+    expect(resultat.ensoleillements.first.ensoleillement, 1.0);
+    expect(resultat.depuisCache, false);
+  });
 }

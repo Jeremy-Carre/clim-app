@@ -21,3 +21,21 @@ samples, guidance on mobile development, and a full API reference.
 ## Utilisation de l'intelligence artificielle
 
 ChatGPT a été utilisé comme outil d'assistance au développement, notamment pour comprendre certaines notions, proposer des cas de tests unitaires et expliquer les formules mathématiques de la régression linéaire.
+
+### Calculs solaires
+
+Hypothèses :
+
+- Rendement des panneaux : 20 %.
+- Ratio de performance (PR) : 80 %.
+- Panneaux horizontaux.
+- Année de 365 jours.
+
+Formules :
+
+- Production mensuelle = ensoleillement journalier × jours du mois × surface × 0,20 × 0,80.
+- Production annuelle = somme des productions mensuelles.
+- Puissance crête (kWc) = surface × 0,20.
+- Surface (m²) = puissance crête / 0,20.
+
+Source : NASA POWER (ALLSKY_SFC_SW_DWN).
