@@ -6,7 +6,10 @@ import 'package:provider/provider.dart';
 import '../providers/location_provider.dart';
 import '../services/geocoding_service.dart';
 import '../models/lieu_favori.dart';
+import '../models/notification_type.dart';
+
 import '../providers/favoris_provider.dart';
+import 'notification_dialog.dart';
 
 class LocationMap extends StatefulWidget {
   const LocationMap({super.key});
@@ -25,7 +28,8 @@ class _LocationMapState extends State<LocationMap> {
 
     context.read<LocationProvider>().addListener(_mettreAJourCarte);
   }
-    // Recentrer la carte lorsque le lieu change.
+
+  // Recentrer la carte lorsque le lieu change.
   void _mettreAJourCarte() {
     final location = context.read<LocationProvider>();
 
@@ -33,10 +37,7 @@ class _LocationMapState extends State<LocationMap> {
       return;
     }
 
-    final nouveauCentre = LatLng(
-      location.latitude!,
-      location.longitude!,
-    );
+    final nouveauCentre = LatLng(location.latitude!, location.longitude!);
 
     setState(() {
       _center = nouveauCentre;
@@ -45,14 +46,16 @@ class _LocationMapState extends State<LocationMap> {
     _mapController.move(nouveauCentre, 12.0);
   }
 
-    // Ajouter le lieu sélectionné aux favoris.
+  // Ajouter le lieu sélectionné aux favoris.
   Future<void> _ajouterAuxFavoris() async {
     final location = context.read<LocationProvider>();
 
     if (location.latitude == null || location.longitude == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Veuillez sélectionner un lieu.'),
+      showDialog(
+        context: context,
+        builder: (context) => const NotificationDialog(
+          message: 'Veuillez sélectionner un lieu.',
+          type: NotificationType.info,
         ),
       );
       return;
@@ -71,17 +74,21 @@ class _LocationMapState extends State<LocationMap> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Lieu ajouté aux favoris !'),
+      showDialog(
+        context: context,
+        builder: (context) => const NotificationDialog(
+          message: 'Lieu ajouté aux favoris !',
+          type: NotificationType.success,
         ),
       );
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Erreur lors de la sauvegarde du favori.'),
+      showDialog(
+        context: context,
+        builder: (context) => const NotificationDialog(
+          message: 'Erreur lors de la sauvegarde du favori.',
+          type: NotificationType.error,
         ),
       );
     }
@@ -91,9 +98,11 @@ class _LocationMapState extends State<LocationMap> {
   Future<void> _searchCity() async {
     try {
       if (_cityController.text.trim().isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Veuillez entrer un nom de ville valide.'),
+        showDialog(
+          context: context,
+          builder: (context) => const NotificationDialog(
+            message: 'Veuillez entrer un nom de ville valide.',
+            type: NotificationType.info,
           ),
         );
         return;
@@ -114,16 +123,25 @@ class _LocationMapState extends State<LocationMap> {
         });
         _mapController.move(_center, 12.0); // Centrer la carte
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Aucune position trouvée pour cette ville.'),
+        showDialog(
+          context: context,
+          builder: (context) => const NotificationDialog(
+            message: 'Aucune position trouvée pour cette ville.',
+            type: NotificationType.info,
           ),
         );
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur lors du géocodage : ${e.toString()}')),
+      showDialog(
+        context: context,
+        builder: (context) => NotificationDialog(
+          message: e.toString().replaceFirst(
+            'Exception:',
+            '',
+          ), // pour enlever le préfix
+          type: NotificationType.error,
+        ),
       );
     }
   }
@@ -147,19 +165,19 @@ class _LocationMapState extends State<LocationMap> {
                   onSubmitted: (_) => _searchCity(),
                 ),
               ),
-                const SizedBox(width: 10),
-                FloatingActionButton(
-                  heroTag: 'bouton_recherche', //heroTag pour éviter conflits entre floatingbuttons
-                  onPressed: _searchCity,
-                  child: const Icon(Icons.search),
-                ),
-                const SizedBox(width: 8),
-                FloatingActionButton(
-                  heroTag: 'bouton_favori',     //Bouton favori pas très beau, on peut changer sinon
-                  onPressed: _ajouterAuxFavoris,
-                  tooltip: 'Ajouter aux favoris',
-                  child: const Icon(Icons.favorite),
-                ),
+              const SizedBox(width: 10),
+              FloatingActionButton(
+                heroTag: 'bouton_recherche', //heroTag pour éviter conflits entre floatingbuttons
+                onPressed: _searchCity,
+                child: const Icon(Icons.search),
+              ),
+              const SizedBox(width: 8),
+              FloatingActionButton(
+                heroTag: 'bouton_favori', //Bouton favori pas très beau, on peut changer sinon
+                onPressed: _ajouterAuxFavoris,
+                tooltip: 'Ajouter aux favoris',
+                child: const Icon(Icons.favorite),
+              ),
             ],
           ),
         ),
