@@ -200,7 +200,7 @@ class _LocationMapState extends State<LocationMap> {
                 if (!context.mounted) return;
                 setState(() {
                   _center = point;
-                  _cityController.text = nomLieu ?? 'Lieu sans nom';
+                  _cityController.text = nomLieu ?? ''; // leux sans nom cuase des erue avec le cash don je le rempalce ici par ''
                 });
 
                 context.read<LocationProvider>().setLocationValues(
