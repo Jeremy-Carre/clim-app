@@ -1,3 +1,4 @@
+import 'package:climapp/calculs/temperature_calculs.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:climapp/models/temperature_annuelle.dart';
@@ -22,6 +23,13 @@ class TemperatureChart extends StatelessWidget {
     if (points.isEmpty) {
       return const Center(child: Text('Aucune donnée'));
     }
+    final a = calculerPente(temperatures);
+    final b = calculerOrdonneeOrigine(temperatures);
+    final pointsDroite = temperatures.map((t) {
+      final y = a * t.annee + b;
+      final valeur = mod == TemperatureMods.fahrenheit ? y * 9 / 5 + 32 : y;
+      return FlSpot(t.annee.toDouble(), valeur);
+    }).toList();
     return LineChart(
       LineChartData(
         titlesData: FlTitlesData(
@@ -58,6 +66,14 @@ class TemperatureChart extends StatelessWidget {
             preventCurveOverShooting: true,
             dotData: const FlDotData(show: false),
           ),
+          if (temperatures.length >= 2) // min 2 poit pour determiner une pente
+            LineChartBarData(
+              spots: pointsDroite,
+              color: Colors.red,
+              barWidth: 2,
+              isCurved: false,
+              dotData: const FlDotData(show: false),
+            ),
         ],
       ),
     );
