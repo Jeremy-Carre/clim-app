@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/lieu_favori.dart';
 import '../storage/favoris_storage.dart';
 
@@ -48,4 +48,3 @@ class FavorisProvider extends ChangeNotifier {
     notifyListeners();
   }
 }
-

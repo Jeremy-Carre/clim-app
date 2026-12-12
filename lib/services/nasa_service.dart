@@ -6,6 +6,16 @@ import '../models/temperature_annuelle.dart';
 
 class NasaService {
   static final Map<String, List<TemperatureAnnuelle>> _cacheTemperatures = {};
+  //pour le mocclient
+
+
+
+
+  final http.Client client;
+  NasaService({http.Client? client}) : client = client ?? http.Client();
+
+
+
   Future<({List<TemperatureAnnuelle> temperatures, bool depuisCache})>
   recupererTemperatures({
     required double latitude,
@@ -31,7 +41,7 @@ class NasaService {
       },
     );
 
-    final reponse = await http.get(url);
+    final reponse = await client.get(url);
 
     if (reponse.statusCode != 200) {
       throw Exception('Erreur pendant la récupération des temperatures');

@@ -15,4 +15,9 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
 # clim-app
+
+## Utilisation de l'intelligence artificielle
+
+ChatGPT a été utilisé comme outil d'assistance au développement, notamment pour comprendre certaines notions, proposer des cas de tests unitaires et expliquer les formules mathématiques de la régression linéaire.
