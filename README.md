@@ -18,6 +18,14 @@ samples, guidance on mobile development, and a full API reference.
 
 # clim-app
 
+## Commande de compilation 
+
+flutter run --dart-define=MAP_KEY=NOTRE_CLE
+
+## Détections incendies
+
+5 jours par requêtes, boucle while pour pouvoir couvrir une plus longe période
+
 ## Utilisation de l'intelligence artificielle
 
 ChatGPT a été utilisé comme outil d'assistance au développement, notamment pour comprendre certaines notions, proposer des cas de tests unitaires et expliquer les formules mathématiques de la régression linéaire.

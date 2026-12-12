@@ -9,7 +9,6 @@ import 'package:climapp/widgets/temperature_trend_card.dart';
 
 import '../widgets/temperature_card.dart';
 
-// Attention affichage moche désolé c'est juste pour tester !!!
 
 class TemperaturePage extends StatefulWidget {
   final String title;
@@ -130,11 +129,12 @@ class _TemperaturePageState extends State<TemperaturePage> {
       child: Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Expanded(
                 child: Text(
                   widget.title,
+                  textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,

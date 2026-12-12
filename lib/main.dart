@@ -134,8 +134,8 @@ class _MyAppState extends State<MyApp> {
                 index: currentPageIndex,
                 children: [
                   TemperaturePage(title: 'Évolution des températures'),
-                  FirePage(title: "Ici c'est la page des incendies"),
-                  SolarPage(title: "Ici c'est la page de l'énergie solaire"),
+                  FirePage(title: "Détections des incendies"),
+                  SolarPage(title: "Production énergie solaire"),
                   RentabilitePage(title: 'Rentabilité solaire'),
                 ],
               ),
