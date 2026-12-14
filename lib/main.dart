@@ -64,6 +64,7 @@ class _MyAppState extends State<MyApp> {
 
     return MaterialApp(
       title: 'Clim-App',
+      debugShowCheckedModeBanner: false,
       theme: _darkMode ? ThemeData.dark() : ThemeData.light(),
       home: Scaffold(
         appBar: AppBar(

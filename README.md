@@ -87,6 +87,6 @@ ouest = longitude - deltaLongitude    est = longitude + deltaLongitude
 
 longitude diminue avec la latitude, d'où la division par cos(latitude) : plus on s'éloigne de l'équateur, plus le rectangle s'élargit en degrés pour couvrir la même distance en km.
 
-- Jour le plus actif** : les détections sont regroupées par date calendaire (année, mois, jour, heure ignorée), puis on retient le jour avec le plus grand effectif. En cas d'égalité, c'est le premier jour rencontré dans la liste qui est retourné.
+- Jour le plus actif : les détections sont regroupées par date calendaire (année, mois, jour, heure ignorée), puis on retient le jour avec le plus grand effectif. En cas d'égalité, c'est le premier jour rencontré dans la liste qui est retourné.
 - Détection la plus intense : comparaison sur le champ intensite (Fire Radiative Power). En cas d'égalité, c'est la première détection de la liste qui est conservée.
 
