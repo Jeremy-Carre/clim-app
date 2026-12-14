@@ -1,21 +1,3 @@
-# climapp
-
-A new Flutter project.
-
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-
 # clim-app
 
 ## Commande de compilation 
@@ -88,3 +70,23 @@ Si le gain annuel est nul ou négatif, l'amortissement est impossible.
 Les paramètres économiques sont modifiables par l'utilisateur.
 
 Les calculs supposent une production et des tarifs constants.
+
+## Calcul pour les détections 
+
+latitude comprise entre -90 à 90
+longitude comprise entre -180 à 180
+rayonKm supérieur à 0 et fini
+
+Terre approximée par une sphère, avec 1° de latitude environ 111,32 km
+
+deltaLatitude = rayonKm / 111.32
+deltaLongitude = rayonKm / (111.32 * cos(latitude))
+
+sud = latitude - deltaLatitude    nord = latitude + deltaLatitude
+ouest = longitude - deltaLongitude    est = longitude + deltaLongitude
+
+longitude diminue avec la latitude, d'où la division par cos(latitude) : plus on s'éloigne de l'équateur, plus le rectangle s'élargit en degrés pour couvrir la même distance en km.
+
+- Jour le plus actif** : les détections sont regroupées par date calendaire (année, mois, jour, heure ignorée), puis on retient le jour avec le plus grand effectif. En cas d'égalité, c'est le premier jour rencontré dans la liste qui est retourné.
+- Détection la plus intense : comparaison sur le champ intensite (Fire Radiative Power). En cas d'égalité, c'est la première détection de la liste qui est conservée.
+

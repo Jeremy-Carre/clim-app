@@ -1,4 +1,3 @@
-
 import 'dart:math' as math;
 
 import '../models/fire_detection.dart';
